@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Email Builder</title>
+<meta name="description" content="Build a branded Baby Sensory email and paste it into Outlook or Gmail.">
+<style>
+  @font-face { font-family: Nunito; font-weight: 200 1000; font-display: block; src: url(fonts/Nunito.woff2) format('woff2'); }
+  @font-face { font-family: Delius; font-weight: 400; font-display: block; src: url(fonts/Delius-400.woff2) format('woff2'); }
+  @font-face { font-family: Andika; font-weight: 400; font-display: block; src: url(fonts/Andika-400.woff2) format('woff2'); }
+
+  /* Layout: form on the left, live timetable preview on the right; stacks on phones with the preview first. */
+  :root {
+    /* Brand book: green #75C044, yellow #FFEB00, yellow tint, green tint, black tint #58595B */
+    --bg: #FFFCD5;
+    --panel: #FFFFFF;
+    --fg: #58595B;
+    --muted: #6E6F71;
+    --line: #E8F1D9;
+    --green: #75C044;
+    --green-strong: #4F9A27;
+    --yellow: #FFEB00;
+    --soft: #E8F1D9;
+    --danger: #B3261E;
+    --font: Nunito, Arial, sans-serif;
+    --sub: Delius, Arial, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #12170E; --panel: #1B2215; --fg: #EDF3E4; --muted: #A9B79C; --line: #2F3A26; --green: #8FD35F; --green-strong: #A6E07B; --soft: #222B1B; --danger: #F2827A; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--fg); font: 17px/1.45 var(--font); padding: 0 16px 48px; }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  header.top { display: flex; align-items: center; gap: 14px; padding-block: 20px 8px; flex-wrap: wrap; }
+  header.top .dot { width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, var(--yellow) 0 34%, #75C044 35%); flex: none; }
+  header.top h1 { font-size: 1.7rem; font-weight: 800; margin: 0; line-height: 1.1; color: var(--green-strong); }
+  header.top p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .grid { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 12px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } .preview { order: -1; position: static !important; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  form { display: grid; gap: 16px; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; min-width: 0; }
+  legend { font-family: var(--sub); font-weight: 400; font-size: 1.05rem; padding: 0; margin-bottom: 6px; }
+  .step { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--yellow); color: #1D1D1B; font-size: 0.85rem; margin-right: 6px; }
+  label { font-size: 0.92rem; color: var(--muted); display: grid; gap: 4px; }
+  input[type=text], input[type=time], input[type=tel], input[type=url], input[type=date], select { font: inherit; font-size: 1rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; width: 100%; min-width: 0; }
+  input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+  .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+  .theme { display: flex; align-items: center; gap: 8px; border: 2px solid var(--line); border-radius: 10px; padding: 8px; background: var(--bg); cursor: pointer; font: inherit; color: var(--fg); font-size: 0.95rem; text-align: left; }
+  .theme[aria-pressed=true] { border-color: var(--green); background: var(--soft); font-weight: 700; }
+  .sw { width: 24px; height: 24px; border-radius: 6px; flex: none; border: 1px solid rgba(0,0,0,0.12); }
+  .pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px; margin-top: 6px; }
+  .pic { position: relative; aspect-ratio: 1; border: 2px solid var(--line); border-radius: 10px; background: var(--panel); padding: 4px; cursor: pointer; display: grid; place-items: center; }
+  .pic { min-height: 0; }
+  .pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .pic[aria-pressed=true] { border-color: var(--green); background: var(--soft); }
+  .pic .n { position: absolute; top: 2px; right: 2px; min-width: 20px; height: 20px; border-radius: 10px; background: var(--green); color: #FFFFFF; font-size: 0.75rem; font-weight: 800; display: grid; place-items: center; padding: 0 4px; }
+  .pic .n:empty { display: none; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 420px) { .row2 { grid-template-columns: 1fr; } }
+  .day { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 10px; background: var(--bg); }
+  .day-head { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cls { display: grid; grid-template-columns: 132px 132px minmax(0, 1fr) 36px; gap: 6px; align-items: end; }
+  .cls .custom { grid-column: 3 / 4; }
+  .cls .sticker { grid-column: 1 / 3; }
+  @media (max-width: 480px) { .cls { grid-template-columns: 1fr 1fr 36px; } .cls .age { grid-column: 1 / 3; } .cls .custom { grid-column: 1 / 3; } .cls .sticker { grid-column: 1 / 3; } }
+  .x { width: 36px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font: inherit; font-size: 1.2rem; cursor: pointer; }
+  .x:hover { color: var(--danger); border-color: var(--danger); }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.link { font: inherit; font-size: 0.95rem; background: none; border: 1px dashed var(--green); color: var(--green-strong); border-radius: 10px; padding: 7px 12px; cursor: pointer; }
+  button.link.quiet { border-color: var(--line); color: var(--muted); }
+  button.primary { font: inherit; font-weight: 800; font-size: 1.1rem; background: #75C044; color: #FFFFFF; border: 0; border-radius: 12px; padding: 12px 20px; cursor: pointer; box-shadow: 0 2px 0 #3E7F1E; }
+  button.primary:hover { background: #64B033; }
+  button.secondary { font: inherit; font-size: 1rem; background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; padding: 11px 16px; cursor: pointer; }
+  .check { display: flex; align-items: center; gap: 8px; color: var(--fg); font-size: 0.95rem; }
+  .check input { width: 18px; height: 18px; accent-color: #75C044; }
+  .preview { position: sticky; top: 12px; display: grid; gap: 12px; }
+  .preview img { width: 100%; height: auto; border-radius: 10px; display: block; box-shadow: 0 6px 24px rgba(30,50,10,0.18); background: #FFFFFF; }
+  .preview .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .hint { color: var(--muted); font-size: 0.9rem; margin: 0; }
+  .note { color: var(--muted); font-size: 0.88rem; margin: 0; }
+  .status { color: var(--green-strong); font-size: 0.95rem; min-height: 1.4em; margin: 0; }
+  details summary { cursor: pointer; font-weight: 700; }
+  details[open] summary { margin-bottom: 10px; }
+  .confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 0.95rem; }
+  @media (prefers-reduced-motion: no-preference) { .theme, button { transition: background-color .15s, border-color .15s; } }
+  .nav { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  .nav a { font-size: 0.95rem; color: var(--green-strong); text-decoration: none; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 6px 14px; }
+  .nav a[aria-current=page] { background: var(--green); border-color: var(--green); color: #FFFFFF; font-weight: 700; }
+  .themes.msgs { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  textarea { font: inherit; font-size: 1rem; line-height: 1.5; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; width: 100%; min-height: 340px; resize: vertical; }
+  textarea:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+  a.primary, a.secondary { text-decoration: none; display: inline-block; }
+  a.primary { font-weight: 800; font-size: 1.1rem; background: #75C044; color: #FFFFFF; border-radius: 12px; padding: 12px 20px; box-shadow: 0 2px 0 #3E7F1E; }
+  a.primary:hover { background: #64B033; }
+  a.secondary { font-size: 1rem; background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; padding: 11px 16px; }
+  .classes { display: grid; gap: 6px; }
+  .tip { background: var(--soft); border-radius: 12px; padding: 12px 14px; font-size: 0.92rem; }
+  .tip p { margin: 0 0 6px; }
+  .tip ol { margin: 0; padding-left: 20px; }
+  @media (max-width: 900px) { .preview { order: 0; } textarea { min-height: 260px; } }
+  code { font-family: var(--font); font-weight: 800; color: var(--green-strong); }
+
+  textarea.body { background: var(--bg); min-height: 220px; }
+  input[type=email] { font: inherit; font-size: 1rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; width: 100%; min-width: 0; }
+  .frame { background: #FFFCD5; border-radius: 12px; border: 1px solid var(--line); padding: 0; overflow: hidden; }
+  .frame iframe { display: block; width: 100%; border: 0; height: 900px; margin: 0 auto; background: #FFFCD5; transition: width .2s; }
+  .frame.phone iframe { width: 390px; max-width: 100%; }
+  .subjectline { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 0.95rem; display: grid; gap: 2px; }
+  .subjectline b { color: var(--fg); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin-left: auto; }
+  .seg button { font: inherit; font-size: 0.9rem; border: 0; background: var(--panel); color: var(--muted); padding: 6px 12px; cursor: pointer; }
+  .seg button[aria-pressed=true] { background: var(--green); color: #FFFFFF; font-weight: 700; }
+  .pics .pic { overflow: hidden; }
+  .pics .pic img { max-height: 100%; min-height: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="dot" aria-hidden="true"></div>
+    <div>
+      <h1>Email Builder</h1>
+      <p>Write a branded email, copy it, then paste it into Outlook or Gmail and send.</p>
+    </div>
+    <nav class="nav" aria-label="Tools">
+      <a href="index.html">Timetable</a>
+      <a href="messages.html">Messages</a>
+      <a href="email.html" aria-current="page">Emails</a>
+      <a href="voucher.html">Gift vouchers</a>
+      <a href="party.html">Party posters</a>
+    </nav>
+  </header>
+
+  <div class="grid">
+    <form class="panel" autocomplete="off" onsubmit="return false">
+      <fieldset>
+        <legend><span class="step">1</span>Start from</legend>
+        <div class="themes msgs" id="templates" role="group" aria-label="Start from"></div>
+        <p class="note">Picking one fills in the words below. You can change all of them.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="step">2</span>Look</legend>
+        <div class="themes" id="looks" role="group" aria-label="Colours"></div>
+        <p class="note">Pictures under the heading (pick up to 3, or none)</p>
+        <div class="pics" id="pics" role="group" aria-label="Pictures"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="step">3</span>Words</legend>
+        <label>Subject line
+          <input type="text" id="subject" maxlength="120">
+        </label>
+        <label>Preview text (shows after the subject in the inbox, optional)
+          <input type="text" id="preheader" maxlength="140">
+        </label>
+        <label>Heading
+          <input type="text" id="heading" maxlength="80">
+        </label>
+        <label>Message
+          <textarea class="body" id="body" spellcheck="true"></textarea>
+        </label>
+        <p class="note">Leave a blank line to start a new paragraph. Start lines with a dash (-) to make a bullet list.</p>
+        <label class="check"><input type="checkbox" id="showClasses"> Show my classes from the Timetable page</label>
+        <div id="classOpts" class="row2">
+          <label>Classes heading
+            <input type="text" id="classesTitle" maxlength="60">
+          </label>
+          <label class="check" style="align-self:end"><input type="checkbox" id="hideSold"> Leave out sold-out classes</label>
+        </div>
+        <p class="note" id="noClasses" hidden>Add your classes on the <a href="index.html">Timetable</a> page first, and they'll appear here.</p>
+        <div class="row2">
+          <label>Button words (optional)
+            <input type="text" id="cta" maxlength="40" placeholder="e.g. Book your place">
+          </label>
+          <label>Button link
+            <input type="url" id="ctaLink" maxlength="300" placeholder="Leave blank to use your booking link">
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="step">4</span>Your details</legend>
+        <p class="note">Saved on this device, so you only type them once.</p>
+        <div class="row2">
+          <label>Your first name
+            <input type="text" id="name" maxlength="40" placeholder="e.g. Emma">
+          </label>
+          <label>Your Baby Sensory area
+            <input type="text" id="area" maxlength="60" placeholder="e.g. Baby Sensory Norton">
+          </label>
+          <label>Your phone (optional)
+            <input type="tel" id="phone" maxlength="20" placeholder="e.g. 07700 900123">
+          </label>
+          <label>Your email (optional)
+            <input type="email" id="email" maxlength="120" placeholder="e.g. emma@example.com">
+          </label>
+          <label>Booking link (optional)
+            <input type="url" id="link" maxlength="300" placeholder="Your GEMA booking page">
+          </label>
+          <label>Facebook page (optional)
+            <input type="url" id="facebook" maxlength="300" placeholder="facebook.com/…">
+          </label>
+          <label>Instagram (optional)
+            <input type="url" id="instagram" maxlength="300" placeholder="instagram.com/…">
+          </label>
+        </div>
+      </fieldset>
+    </form>
+
+    <section class="preview" aria-label="Your email">
+      <div class="subjectline"><span class="note">Subject</span><b id="subjectOut"></b></div>
+      <div class="actions">
+        <span class="note">Preview</span>
+        <div class="seg" role="group" aria-label="Preview size">
+          <button type="button" id="viewDesktop" aria-pressed="true">Computer</button>
+          <button type="button" id="viewPhone" aria-pressed="false">Phone</button>
+        </div>
+      </div>
+      <div class="frame" id="frame"><iframe id="out" title="Email preview"></iframe></div>
+      <div class="actions">
+        <button type="button" class="primary" id="copy">Copy email</button>
+        <button type="button" class="secondary" id="copySubject">Copy subject</button>
+        <button type="button" class="secondary" id="copyCode">Copy HTML code</button>
+        <button type="button" class="secondary" id="download">Download .html</button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+      <div class="tip">
+        <p><strong>Sending it from your email</strong></p>
+        <ol>
+          <li>Press <strong>Copy email</strong>.</li>
+          <li>Start a new email in Outlook or Gmail and click in the message box.</li>
+          <li>Paste with <strong>Ctrl+V</strong> (<strong>Cmd+V</strong> on a Mac). Don't use "paste as plain text".</li>
+          <li>Press <strong>Copy subject</strong> and paste it into the subject line, add who it's to (use <strong>Bcc</strong> for a group of parents), and send.</li>
+        </ol>
+        <p style="margin-top:8px">Using Mailchimp or another mailing tool? Choose its "code your own" or HTML option and paste <strong>Copy HTML code</strong> there instead.</p>
+      </div>
+      <p class="hint">Nothing is sent from this page. The pictures in the email load from this website, so parents see them as long as the site is online.</p>
+    </section>
+  </div>
+</div>
+<script src="email.js?v=1"></script>
+</body>
+</html>
