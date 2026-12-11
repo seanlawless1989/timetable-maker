@@ -42,7 +42,7 @@ function classList() {
       short: `${d.day} ${time(c.start)} class${a ? ` (${a})` : ''}`,
       ageText: a ? ` (${a})` : '',
       sticker: c.sticker || '',
-      place: (d.note || '').trim(),
+      place: (d.note || '').trim() || (d.venueName || '').trim(),
     });
   }));
   return out;

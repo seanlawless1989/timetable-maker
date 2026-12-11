@@ -90,6 +90,30 @@
   @media (prefers-reduced-motion: no-preference) { .theme, button { transition: background-color .15s, border-color .15s; } }
   .nav { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
   .nav a { font-size: 0.95rem; color: var(--green-strong); text-decoration: none; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 6px 14px; }
+  .tipbox { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--soft); border: 1px solid var(--green); border-radius: 12px; padding: 10px 12px; font-size: 0.95rem; margin: 0; }
+  .tipbox p { margin: 0; flex: 1 1 220px; }
+  .venue-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: end; }
+  .day-head.three { grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 480px) { .day-head.three { grid-template-columns: 1fr 1fr; } .day-head.three label:last-child { grid-column: 1 / 3; } }
+  input[type=date], input[type=number], input[type=url], input[type=tel] { font: inherit; font-size: 1rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; width: 100%; min-width: 0; }
+  .row3 { display: grid; grid-template-columns: 1.2fr 0.7fr 1.2fr; gap: 10px; align-items: end; }
+  @media (max-width: 480px) { .row3 { grid-template-columns: 1fr 1fr; } .row3 label:last-child { grid-column: 1 / 3; } }
+  #termOut { font-size: 0.92rem; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; color: var(--muted); }
+  #termOut .term-sum { margin: 0 0 6px; color: var(--fg); font-weight: 700; }
+  #termOut dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; }
+  #termOut dt { font-weight: 700; color: var(--fg); }
+  #termOut dd { margin: 0; }
+  .copy-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.95rem; }
+  .copy-row span { flex: 1 1 200px; }
+  .checks { border-radius: 12px; border: 1px solid #E0B400; background: #FFFCD5; color: #3D3E40; padding: 10px 14px; font-size: 0.93rem; }
+  .checks-head { margin: 0 0 4px; font-weight: 800; }
+  .checks ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+  .checks li.warn::marker { content: '⚠ '; color: #B3261E; }
+  .checks li.tip { color: #58595B; }
+  .checks li.tip::marker { content: '• '; }
+  .gate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: 700; }
+  .more { display: flex; flex-wrap: wrap; gap: 8px; }
+  #shareLink { font-size: 0.85rem; }
   .nav a[aria-current=page] { background: var(--green); border-color: var(--green); color: #FFFFFF; font-weight: 700; }
 </style>
 </head>
@@ -107,13 +131,32 @@
       <a href="email.html">Emails</a>
       <a href="voucher.html">Gift vouchers</a>
       <a href="party.html">Party posters</a>
+      <a href="gallery.html">Gallery</a>
     </nav>
   </header>
 
   <div class="grid">
     <form id="form" class="panel" autocomplete="off">
+      <div class="tipbox" id="sharedBox" hidden>
+        <p><strong>This link has a timetable in it.</strong> Open it to check or copy it. Yours is saved under "Saved copies" first, so nothing is lost.</p>
+        <button type="button" class="link" id="sharedOpen">Open it</button>
+        <button type="button" class="link quiet" id="sharedKeep">Keep mine</button>
+      </div>
+      <div class="tipbox" id="welcome" hidden>
+        <p><strong>Welcome back.</strong> Your venues, classes and details from last time are filled in.</p>
+        <button type="button" class="link" id="nextTerm">Start next term</button>
+        <div id="nextTermBox" class="confirm" hidden>
+          <label>First day of next term <input type="date" id="nextTermDate"></label>
+          <button type="button" class="link" id="nextTermGo">Set up next term</button>
+        </div>
+      </div>
       <fieldset>
         <legend><span class="step">1</span>Choose a theme</legend>
+        <div class="tipbox" id="season" hidden>
+          <p id="seasonText"></p>
+          <button type="button" class="link" id="seasonUse">Use it</button>
+          <button type="button" class="link quiet" id="seasonNo">No thanks</button>
+        </div>
         <div class="themes" id="themes" role="group" aria-label="Theme"></div>
       </fieldset>
 
@@ -137,26 +180,71 @@
       </fieldset>
 
       <fieldset>
-        <legend><span class="step">3</span>Name and venue</legend>
+        <legend><span class="step">3</span>Title, venues and your details</legend>
         <label>Title at the top
           <input type="text" id="title" maxlength="40" placeholder="Spring Term">
         </label>
-        <label>Venue (optional, shown at the bottom)
-          <input type="text" id="venue" maxlength="60" placeholder="e.g. St Mary's Parish Hall, Norton">
-        </label>
+        <div id="venues" style="display:grid;gap:8px"></div>
+        <p class="note" id="venueNote" hidden>With more than one venue, each day shows its venue under the day name. Pick the venue for each day below.</p>
+        <div class="btns"><button type="button" class="link" id="addVenue">+ Add another venue</button></div>
+        <details id="contactBox">
+          <summary>Your details (phone, booking page, QR code)</summary>
+          <div style="display:grid;gap:10px">
+            <p class="note">Saved on this device and shared with the Messages and Emails pages, so you only type them once.</p>
+            <label>Your name (for messages, not shown on the timetable)
+              <input type="text" id="c-name" maxlength="60" placeholder="e.g. Sam">
+            </label>
+            <div class="row2">
+              <label>Phone
+                <input type="tel" id="c-phone" maxlength="30" placeholder="e.g. 07700 900123">
+              </label>
+              <label>Booking page link
+                <input type="url" id="c-link" maxlength="200" placeholder="e.g. babysensory.com/your-area">
+              </label>
+            </div>
+            <label class="check"><input type="checkbox" id="showContact"> Show my phone number and website at the bottom</label>
+            <label class="check"><input type="checkbox" id="qr"> Add a QR code that opens my booking page</label>
+          </div>
+        </details>
       </fieldset>
 
       <fieldset>
         <legend><span class="step">4</span>Your classes</legend>
-        <p class="note">Add up to 6 days. Finish times are optional; leave them blank to show start times only. Add a "Sticker" to show a class is SOLD OUT or has a LAST SPACE. Use "Date or place" for one-off events or locations, such as "20th October" or "Norton".</p>
+        <p class="note">Add up to 8 days. To show two venues on the same day, add the day twice and pick a venue for each. Finish times are optional; leave them blank to show start times only. Add a "Sticker" to show a class is SOLD OUT or has a LAST SPACE. Use "Date or place" for one-off events or locations, such as "20th October" or "Norton".</p>
         <div id="days" style="display:grid;gap:10px"></div>
         <div class="btns">
           <button type="button" class="link" id="addDay">+ Add a day</button>
+          <button type="button" class="link quiet" id="addVenueDay" hidden>+ Same day at another venue</button>
         </div>
       </fieldset>
 
       <fieldset>
-        <legend><span class="step">5</span>Size and style</legend>
+        <legend><span class="step">5</span>Term dates</legend>
+        <p class="note">Pick the first day of term and how many weeks of classes. We guess the half-term week, so check it against your local council's dates.</p>
+        <div class="row3">
+          <label>First day of term
+            <input type="date" id="termStart">
+          </label>
+          <label>Weeks
+            <input type="number" id="termWeeks" min="1" max="52" value="10">
+          </label>
+          <label>Half term (any day that week)
+            <input type="date" id="termSkip">
+          </label>
+        </div>
+        <div class="btns">
+          <button type="button" class="link quiet" id="termGuess">Guess half term again</button>
+          <button type="button" class="link quiet" id="termNoSkip">No half term</button>
+        </div>
+        <div id="termOut" aria-live="polite"></div>
+        <div class="btns" id="termActions" hidden>
+          <button type="button" class="link" id="copyTerm">Copy the dates</button>
+        </div>
+        <label class="check"><input type="checkbox" id="showTerm"> Show the term dates under the title</label>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="step">6</span>Size and style</legend>
         <div class="row2">
           <label>Size
             <select id="size"></select>
@@ -188,6 +276,20 @@
         </div>
       </details>
 
+      <details>
+        <summary>Saved copies</summary>
+        <div style="display:grid;gap:10px">
+          <p class="note">Keep a copy of this timetable to come back to, for example one for each term or area. Copies stay on this device.</p>
+          <div class="venue-row">
+            <label>Name for this copy
+              <input type="text" id="copyName" maxlength="60" placeholder="e.g. Spring 2027">
+            </label>
+            <button type="button" class="link" id="saveCopy">Save a copy</button>
+          </div>
+          <div id="copies" style="display:grid;gap:6px"></div>
+        </div>
+      </details>
+
       <div class="btns" id="resetRow">
         <button type="button" class="link quiet" id="reset">Start again</button>
       </div>
@@ -195,20 +297,38 @@
 
     <section class="preview" aria-label="Your timetable">
       <img id="out" alt="Timetable preview">
+      <div class="checks" id="checks" role="status" hidden></div>
       <div class="actions">
         <button type="button" class="primary" id="download">Download timetable</button>
         <button type="button" class="secondary" id="copy">Copy image</button>
       </div>
+      <div class="gate" id="gate" hidden></div>
+      <div class="more">
+        <button type="button" class="secondary" id="allSizes">Download all sizes (.zip)</button>
+        <button type="button" class="secondary" id="pack">Campaign pack (.zip)</button>
+        <button type="button" class="secondary" id="share">Copy share link</button>
+      </div>
       <p class="status" id="status" role="status"></p>
-      <p class="hint">Your details are saved on this device, so next term you only need to change what is different. To keep editing in Canva, upload the downloaded image to a design.</p>
+      <div id="shareOut" hidden>
+        <label>Share link (opens this timetable filled in)
+          <input type="text" id="shareLink" readonly>
+        </label>
+      </div>
+      <p class="hint"><strong>All sizes</strong> gives you A4 to print, Instagram post, story, Facebook cover and Facebook post in one go. The <strong>campaign pack</strong> adds the gift voucher and email you've set up on those pages. Your details are saved on this device, so next term you only need to change what is different.</p>
     </section>
   </div>
 </div>
 
 <canvas id="canvas" hidden></canvas>
-<script src="assets-data.js?v=9"></script>
-<script src="themes.js?v=9"></script>
-<script src="render.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="assets-data.js?v=10"></script>
+<script src="vendor/qrcode.js?v=10"></script>
+<script src="themes.js?v=10"></script>
+<script src="season.js?v=10"></script>
+<script src="render.js?v=10"></script>
+<script src="guard.js?v=10"></script>
+<script src="share.js?v=10"></script>
+<script src="zip.js?v=10"></script>
+<script src="pack.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
