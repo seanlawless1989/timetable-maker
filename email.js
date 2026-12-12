@@ -141,7 +141,7 @@ const STICKER = { last: 'Last space!', few: 'Last few spaces', sold: 'Sold out' 
 function classDays() {
   return (tt.days || []).map((d) => ({
     day: d.day || '',
-    place: (d.note || '').trim(),
+    place: [(tt.venue ? '' : d.venueName || ''), (d.note || '').trim()].filter(Boolean).join(', '),
     classes: (d.classes || [])
       .filter((c) => !(draft.hideSold && c.sticker === 'sold'))
       .map((c) => ({
@@ -495,3 +495,6 @@ renderPics();
 fillWords();
 bind();
 build();
+
+// Used by the campaign pack on the timetable page
+window.emailPackParts = () => ({ subject: draft.subject || '', preheader: draft.preheader || '', heading: draft.heading || '', body: draft.body || '', html: emailDocument() });

@@ -12,6 +12,22 @@ A one-page website where a Baby Sensory franchisee picks a theme, types in their
 
 Their details stay saved in their own browser, so next term they only change what is different. Nothing is sent anywhere and there are no accounts.
 
+## Extra timetable features
+
+- **Saved details and next term.** Everything is saved in the franchisee's own browser: venues, classes, phone number and booking link (shared with the Messages and Emails pages). When they come back, **Start next term** asks for the first day of term, picks the right theme, clears last term's SOLD OUT and LAST SPACE stickers and keeps everything else. The old version is kept under **Saved copies**, where they can also keep named copies (one per term or area).
+- **All sizes.** **Download all sizes** makes one zip file with the A4 print version, Instagram post (1080 × 1350), story (1080 × 1920, kept clear of Instagram's buttons), Facebook cover (1640 × 624, kept away from the edges that phones trim) and Facebook post. Sizes are the `SIZES` list at the top of `render.js`; `ALL_SIZES` says which go in the zip.
+- **QR code.** Under **Your details**, tick "Add a QR code" and it appears in the top corner, linking to their booking page. It's made in the browser by `vendor/qrcode.js` (qrcode-generator by Kazuhiko Arase, MIT licence).
+- **Several venues.** **+ Add another venue** adds a row; each day then has a Venue drop-down and shows its venue under the day name. Add the same day twice for two venues on one day. Up to 8 days fit.
+- **Term dates.** Pick the first day of term and the number of weeks; it lists every session date for each day and skips half term. Half term is a best guess (mid February, the late May bank holiday week, or the last week of October), so franchisees should check it against their council's dates. The dates can be copied, or shown under the title. The date logic is in `season.js`.
+- **Seasonal theme.** On a first visit the theme matches the time of year, and afterwards a note suggests the theme that fits the term start date (Christmas in December, New Year in early January, Easter from three weeks before Easter Sunday, Baby Pumpkin in late October, and so on). The rules are `suggestTheme` in `season.js`.
+- **Brand checks.** A box above the download buttons lists anything to fix: a long or all-capitals title, text shrunk too small to read, a title on brand yellow or green (measured from the picture, so it also catches background photos), an uploaded logo, classes that finish before they start, and a QR code with no booking link. The first download with a warning asks them to check it, with a **Download anyway** button. The checks are in `guard.js`.
+- **Share link.** **Copy share link** packs the whole timetable into the link itself (after the `#`), so head office can check it or a colleague can copy it. Nothing is uploaded. Uploaded logos and photos aren't included. If the person opening it already has a timetable, theirs is kept as a saved copy first.
+- **Campaign pack.** **Campaign pack** downloads one zip file with the timetable in every size, the gift voucher (from the Gift vouchers page) and the email (from the Emails page, as `email.html` plus the words in a text file). The voucher and email only get added when the site is opened from the web, not from a file on the computer. The code is in `pack.js` and `zip.js`.
+
+## Gallery
+
+`gallery.html` (the **Gallery** tab) shows finished examples, each with a link that opens the maker with the same theme. To add one, save the picture in `examples/` and add a line to the `GALLERY` list at the top of `gallery.js`. Only add a franchisee's name (`by:`) with their permission.
+
 ## Message templates
 
 `messages.html` (the **Messages** tab) gives franchisees ready-worded messages for parents: welcome, class reminder, class cancelled, spaces available, a space from the waiting list, rebooking, we missed you, and an end of term thank you. Each one is filled in from the classes and venue on the timetable page plus the franchisee's own name, area, phone and booking link. **Send in WhatsApp** opens WhatsApp (or WhatsApp Business) with the message typed out; nothing is sent until they press send. The wording is in the `TEMPLATES` list in `messages.js`.
@@ -31,7 +47,7 @@ Their details stay saved in their own browser, so next term they only change wha
 ## Putting it online for free (GitHub Pages)
 
 1. Sign in at github.com (a free account is fine) and create a new **public** repository, for example `timetable-maker`.
-2. Choose **uploading an existing file** and drag in everything in this folder: `index.html`, `app.js`, `render.js`, `themes.js`, `assets-data.js` and the `fonts` and `assets` folders. The `examples` and `tools` folders and this README are optional.
+2. Choose **uploading an existing file** and drag in everything in this folder, including the `fonts`, `assets` and `vendor` folders. The `tools` folder and this README are optional; keep `examples` if you want the Gallery page.
 3. Open the repository's **Settings → Pages**, set Source to **Deploy from a branch**, choose `main` and `/ (root)`, and save.
 4. After a minute the site is live at `https://<your-username>.github.io/timetable-maker/`. Share that link with franchisees.
 

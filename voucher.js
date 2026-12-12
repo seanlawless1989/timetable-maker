@@ -325,7 +325,8 @@ function nextNumber(msg) {
   redraw();
 }
 
-(async function startVoucher() {
+// the campaign pack on the timetable page waits for this before drawing the voucher
+window.voucherReady = (async function startVoucher() {
   bindVoucher();
   const load = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
   const logoSrc = (typeof ASSET_DATA !== 'undefined' && ASSET_DATA.logo) || 'assets/logo.png';
